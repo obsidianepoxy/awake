@@ -5,9 +5,13 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -19,3 +23,21 @@ jobs:
 
       - name: dump
         run: .build/release/awake --dump
+
+      - name: pack
+        if: github.ref == 'refs/heads/main'
+        run: cd .build/release && zip -q ../../awake-macos.zip awake
+
+      - name: release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: awake v1.0.0
+          body: |
+            **awake** — who is keeping this Mac awake?
+
+            `awake-macos.zip` holds the built binary. Unzip, then run `./awake --dump` or `./awake` for the menu bar app.
+          files: awake-macos.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
