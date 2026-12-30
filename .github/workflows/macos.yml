@@ -1,0 +1,21 @@
+name: macos
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: build
+        run: swift build -c release
+
+      - name: test
+        run: swift test
+
+      - name: dump
+        run: .build/release/awake --dump
