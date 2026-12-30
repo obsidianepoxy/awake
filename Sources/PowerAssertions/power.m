@@ -2,6 +2,8 @@
 #import <Foundation/Foundation.h>
 #include <IOKit/pwr_mgt/IOPMLib.h>
 #include <libproc.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "power.h"
 
@@ -53,10 +55,10 @@ int awake_assertions(awake_item *out, int cap) {
             it->pid = pid;
             snprintf(it->name, AWAKE_NAME, "%s", pname[0] ? pname : "unknown");
 
-            CFStringRef type = (CFStringRef)CFDictionaryGetValue(d, CFSTR(kIOPMAssertionTypeKey));
+            CFStringRef type = (CFStringRef)CFDictionaryGetValue(d, kIOPMAssertionTypeKey);
             copy_cfstring(type, it->type, sizeof it->type);
 
-            CFNumberRef level = (CFNumberRef)CFDictionaryGetValue(d, CFSTR(kIOPMAssertionLevelKey));
+            CFNumberRef level = (CFNumberRef)CFDictionaryGetValue(d, kIOPMAssertionLevelKey);
             int lv = 0;
             if (level) CFNumberGetValue(level, kCFNumberIntType, &lv);
             it->level = lv;
